@@ -1,0 +1,40 @@
+services:
+  # Web Dashboard
+  - type: web
+    name: nifty-web-dashboard
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python web.py
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PORT
+        value: 10000
+    autoDeploy: true
+
+  # Paper Trading Worker
+  - type: background
+    name: nifty-paper-trader
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python paper_trader.py
+    envVars:
+      - key: ZERODHA_API_KEY
+        fromDatabase: ZERODHA_API_KEY
+      - key: ZERODHA_ACCESS_TOKEN
+        fromDatabase: ZERODHA_ACCESS_TOKEN
+      - key: ZERODHA_USER_ID
+        fromDatabase: ZERODHA_USER_ID
+      - key: DISCORD_WEBHOOK_URL
+        fromDatabase: DISCORD_WEBHOOK_URL
+      - key: INITIAL_CAPITAL
+        value: "100000"
+      - key: POSITION_SIZE
+        value: "0.02"
+    autoDeploy: true
+
+databases:
+  - name: nifty-config
+    type: postgresql
