@@ -1,8 +1,11 @@
 import pandas as pd
-import requests
 from datetime import datetime, timedelta
-from kiteconnect import KiteConnect
 from config import ZERODHA_API_KEY, ZERODHA_ACCESS_TOKEN
+
+try:
+    from kiteconnect import KiteConnect
+except ImportError:
+    KiteConnect = None
 
 
 class DataFetcher:
@@ -12,6 +15,10 @@ class DataFetcher:
 
     def _init_kite(self):
         """Initialize KiteConnect if credentials available"""
+        if not KiteConnect:
+            print("ℹ Using sample data only")
+            return
+
         if ZERODHA_API_KEY and ZERODHA_ACCESS_TOKEN:
             try:
                 self.kite = KiteConnect(api_key=ZERODHA_API_KEY)
@@ -20,7 +27,7 @@ class DataFetcher:
             except Exception as e:
                 print(f"ℹ Using sample data only")
         else:
-            print("ℹ Using sample data (Zerodha not configured)")
+            print("ℹ Using sample data")
 
     def get_nifty_instruments(self):
         """Get list of NIFTY50 instruments from KiteConnect"""
