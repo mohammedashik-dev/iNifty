@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIFTY50 Strategy Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-value.positive {
+            color: #2ecc71;
+        }
+
+        .metric-value.negative {
+            color: #e74c3c;
+        }
+
+        .chart-container {
+            grid-column: 1 / -1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            height: 400px;
+        }
+
+        canvas {
+            max-height: 100%;
+        }
+
+        .status {
+            grid-column: 1 / -1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-ok {
+            color: #2ecc71;
+        }
+
+        .status-warning {
+            color: #f39c12;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            grid-column: 1 / -1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 NIFTY50 Strategy Tester</h1>
+            <p>Backtest Trading Strategies in Real-time</p>
+        </div>
+
+        <div class="content">
+            <!-- Configuration Section -->
+            <div class="section">
+                <h2>⚙️ Configuration</h2>
+
+                <div class="form-group">
+                    <label>Strategy</label>
+                    <select id="strategy">
+                        <option value="ma_crossover">MA Crossover (20/50)</option>
+                        <option value="rsi">RSI Strategy (14)</option>
+                        <option value="combined">Combined Strategy</option>
+                    </select>
+                </div>
+
+                <div id="ma-params" class="form-group">
+                    <label>Fast MA Period</label>
+                    <input type="number" id="fast_period" value="20" min="5" max="50">
+                    <label style="margin-top: 10px;">Slow MA Period</label>
+                    <input type="number" id="slow_period" value="50" min="20" max="200">
+                </div>
+
+                <div id="rsi-params" class="form-group" style="display:none;">
+                    <label>RSI Period</label>
+                    <input type="number" id="rsi_period" value="14" min="7" max="21">
+                    <label style="margin-top: 10px;">Overbought Level</label>
+                    <input type="number" id="overbought" value="70" min="50" max="100">
+                    <label style="margin-top: 10px;">Oversold Level</label>
+                    <input type="number" id="oversold" value="30" min="0" max="50">
+                </div>
+
+                <div class="form-group">
+                    <label>Backtest Period (days)</label>
+                    <input type="number" id="days_back" value="365" min="30" max="1000">
+                </div>
+
+                <div class="form-group">
+                    <label>Initial Capital (₹)</label>
+                    <input type="number" id="initial_capital" value="100000" min="10000">
+                </div>
+
+                <button onclick="runBacktest()">🚀 Run Backtest</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="section">
+                <h2>📊 Results</h2>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px;">Running backtest...</p>
+                </div>
+
+                <div id="alert-container"></div>
+
+                <div class="metrics" id="metrics">
+                    <div class="metric-card">
+                        <div class="metric-label">Total Return</div>
+                        <div class="metric-value" id="return">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Win Rate</div>
+                        <div class="metric-value" id="winrate">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Profit Factor</div>
+                        <div class="metric-value" id="profitfactor">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Total Trades</div>
+                        <div class="metric-value" id="trades">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="chart-container">
+                <canvas id="equityChart"></canvas>
+            </div>
+
+            <!-- Status Section -->
+            <div class="status">
+                <h3 style="margin-bottom: 15px; color: #667eea;">🔧 System Status</h3>
+                <div class="status-item">
+                    <span>Zerodha API</span>
+                    <span class="status-ok" id="zerodha-status">Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span>Discord Webhook</span>
+                    <span class="status-ok" id="discord-status">Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span>Strategies</span>
+                    <span class="status-ok">3 Available</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let chart = null;
+
+        // Update strategy parameters when strategy changes
+        document.getElementById('strategy').addEventListener('change', function() {
+            const maParams = document.getElementById('ma-params');
+            const rsiParams = document.getElementById('rsi-params');
+
+            if (this.value === 'ma_crossover') {
+                maParams.style.display = 'block';
+                rsiParams.style.display = 'none';
+            } else if (this.value === 'rsi') {
+                maParams.style.display = 'none';
+                rsiParams.style.display = 'block';
+            } else {
+                maParams.style.display = 'none';
+                rsiParams.style.display = 'none';
+            }
+        });
+
+        function runBacktest() {
+            const strategy = document.getElementById('strategy').value;
+            const daysBack = document.getElementById('days_back').value;
+            const initialCapital = document.getElementById('initial_capital').value;
+
+            const payload = {
+                strategy: strategy,
+                days_back: daysBack,
+                initial_capital: initialCapital
+            };
+
+            // Add strategy-specific parameters
+            if (strategy === 'ma_crossover') {
+                payload.fast_period = document.getElementById('fast_period').value;
+                payload.slow_period = document.getElementById('slow_period').value;
+            } else if (strategy === 'rsi') {
+                payload.rsi_period = document.getElementById('rsi_period').value;
+                payload.overbought = document.getElementById('overbought').value;
+                payload.oversold = document.getElementById('oversold').value;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('alert-container').innerHTML = '';
+
+            // Run backtest
+            fetch('/api/backtest', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+
+                if (data.success) {
+                    updateResults(data);
+                    showAlert('✓ Backtest completed successfully!', 'success');
+                } else {
+                    showAlert('✗ Error: ' + data.error, 'error');
+                }
+            })
+            .catch(err => {
+                document.getElementById('loading').style.display = 'none';
+                showAlert('✗ Error: ' + err.message, 'error');
+            });
+        }
+
+        function updateResults(data) {
+            // Update metrics
+            const returnClass = data.total_returns_percent >= 0 ? 'positive' : 'negative';
+            document.getElementById('return').innerHTML = `<span class="${returnClass}">${data.total_returns_percent.toFixed(2)}%</span>`;
+            document.getElementById('winrate').innerHTML = `${data.win_rate.toFixed(2)}%`;
+            document.getElementById('profitfactor').innerHTML = `${data.profit_factor.toFixed(2)}`;
+            document.getElementById('trades').innerHTML = `${data.total_trades}`;
+
+            // Update chart
+            updateChart(data.equity_curve);
+        }
+
+        function updateChart(equityData) {
+            const ctx = document.getElementById('equityChart').getContext('2d');
+
+            const dates = equityData.map(d => {
+                const date = new Date(d.date);
+                return date.toLocaleDateString();
+            });
+
+            const equities = equityData.map(d => d.equity);
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Portfolio Equity',
+                        data: equities,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {size: 12}
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            const alertClass = type === 'error' ? 'alert-error' : 'alert-success';
+            container.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+        }
+
+        // Check system status on load
+        window.addEventListener('load', function() {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    const zerodhaStatus = document.getElementById('zerodha-status');
+                    const discordStatus = document.getElementById('discord-status');
+
+                    zerodhaStatus.className = data.zerodha === 'Configured' ? 'status-ok' : 'status-warning';
+                    zerodhaStatus.textContent = data.zerodha;
+
+                    discordStatus.className = data.discord === 'Configured' ? 'status-ok' : 'status-warning';
+                    discordStatus.textContent = data.discord;
+                });
+        });
+    </script>
+</body>
+</html>

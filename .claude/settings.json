@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"f:\\\\iNifty\" -Force)",
+      "Bash(Select-Object Name, PSIsContainer)",
+      "PowerShell(Get-ChildItem -Path \"f:\\\\iNifty\" -File | Select-Object Name, @{Name=\"Size\";Expression={$_.Length}} | Format-Table -AutoSize)",
+      "Bash(cd f:\\\\\\\\iNifty)",
+      "Bash(pip install *)",
+      "Bash(python -m pip install -r requirements.txt)",
+      "Bash(python test_setup.py)",
+      "Bash(.\\\\.venv\\\\Scripts\\\\python.exe -m pip list)",
+      "PowerShell(mkdir \".streamlit\" -Force)",
+      "PowerShell(mkdir f:\\\\iNifty\\\\templates -Force)",
+      "Bash(git init *)",
+      "Bash(git remote *)",
+      "Bash(git config *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\games\\.claude"
+    ]
+  }
+}
