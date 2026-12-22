@@ -7,11 +7,13 @@ from config import DISCORD_WEBHOOK_URL
 class DiscordNotifier:
     def __init__(self, webhook_url=None):
         self.webhook_url = webhook_url or DISCORD_WEBHOOK_URL
-        if not self.webhook_url:
-            raise ValueError("Discord webhook URL not configured")
+        self.enabled = bool(self.webhook_url and 'webhooks' in self.webhook_url)
 
     def send_message(self, title, description, color=0x0099FF, fields=None):
         """Send an embed message to Discord"""
+        if not self.enabled:
+            return True  # Silent success if Discord not configured
+
         embed = {
             "title": title,
             "description": description,
@@ -28,8 +30,8 @@ class DiscordNotifier:
             response = requests.post(self.webhook_url, json=payload, timeout=10)
             response.raise_for_status()
             return True
-        except requests.exceptions.RequestException as e:
-            print(f"Failed to send Discord notification: {e}")
+        except Exception as e:
+            print(f"⚠ Discord notification skipped: {e}")
             return False
 
     def notify_trade_signal(self, strategy_name, signal_type, price, indicators):

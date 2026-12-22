@@ -3,14 +3,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Zerodha API Configuration
-ZERODHA_API_KEY = os.getenv("ZERODHA_API_KEY")
-ZERODHA_API_SECRET = os.getenv("ZERODHA_API_SECRET")
-ZERODHA_ACCESS_TOKEN = os.getenv("ZERODHA_ACCESS_TOKEN")
-ZERODHA_USER_ID = os.getenv("ZERODHA_USER_ID")
+# Zerodha API Configuration (Optional - not required)
+ZERODHA_API_KEY = os.getenv("ZERODHA_API_KEY", "")
+ZERODHA_API_SECRET = os.getenv("ZERODHA_API_SECRET", "")
+ZERODHA_ACCESS_TOKEN = os.getenv("ZERODHA_ACCESS_TOKEN", "")
+ZERODHA_USER_ID = os.getenv("ZERODHA_USER_ID", "")
 
-# Discord Configuration
-DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL")
+# Discord Configuration (Optional - not required)
+DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "")
 
 # Trading Configuration
 NIFTY_SYMBOL = os.getenv("NIFTY_SYMBOL", "NIFTY50")

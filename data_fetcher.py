@@ -12,22 +12,15 @@ class DataFetcher:
 
     def _init_kite(self):
         """Initialize KiteConnect if credentials available"""
-        if ZERODHA_API_KEY:
+        if ZERODHA_API_KEY and ZERODHA_ACCESS_TOKEN:
             try:
                 self.kite = KiteConnect(api_key=ZERODHA_API_KEY)
-
-                # If access token is provided, use it directly
-                if ZERODHA_ACCESS_TOKEN:
-                    self.kite.set_access_token(ZERODHA_ACCESS_TOKEN)
-                    print("✓ KiteConnect initialized with access token")
-                else:
-                    # Otherwise, generate login URL for OAuth flow
-                    login_url = self.kite.login_url()
-                    print(f"⚠ No access token. Please visit: {login_url}")
-                    print("   Then run: python get_access_token.py")
-
+                self.kite.set_access_token(ZERODHA_ACCESS_TOKEN)
+                print("✓ KiteConnect initialized")
             except Exception as e:
-                print(f"⚠ KiteConnect initialization failed: {e}")
+                print(f"ℹ Using sample data only")
+        else:
+            print("ℹ Using sample data (Zerodha not configured)")
 
     def get_nifty_instruments(self):
         """Get list of NIFTY50 instruments from KiteConnect"""
